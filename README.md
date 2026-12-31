@@ -1,15 +1,25 @@
-# Spirket Flow
+# Spirket Flow — flowcharts and org charts for React, Vue and JavaScript
 
-Interactive flowcharts, team trees and step-by-step paths for React, Vue and JavaScript. Written in strict TypeScript with no runtime dependencies.
+Flow draws a flowchart or an organization chart from your data. You give it the nodes and the edges, and it places the cards, routes the lines and adds zoom, search and a small map. It has no runtime dependencies. [راهنمای فارسی](https://github.com/spirket/flow/blob/main/README.fa.md)
 
-[Playground](https://spirket.github.io/flow/#play) · [Documentation](https://spirket.github.io/flow/docs/) · [npm](https://www.npmjs.com/package/@spirket/flow) · [GitHub](https://github.com/spirket/flow)
+[Website and playground](https://spirket.github.io/flow/) · [npm](https://www.npmjs.com/package/@spirket/flow) · [Documentation](https://spirket.github.io/flow/docs/) · [Changelog](https://github.com/spirket/flow/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/flow/issues)
 
-![Request approval flowchart](https://raw.githubusercontent.com/spirket/flow/main/site/flow.png)
-![Organization chart in dark mode](https://raw.githubusercontent.com/spirket/flow/main/site/team.png)
+[![Tests](https://github.com/spirket/flow/actions/workflows/ci.yml/badge.svg)](https://github.com/spirket/flow/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/spirket/flow/blob/main/LICENSE)
+[![npm version](https://img.shields.io/npm/v/@spirket/flow)](https://www.npmjs.com/package/@spirket/flow)
+
+[![Flowchart of a request that goes back for review until it is approved](https://raw.githubusercontent.com/spirket/flow/main/site/flow.png)](https://spirket.github.io/flow/)
+
+Use it to show an approval process, a decision tree or the people of a company. Flow is a viewer: people move around the diagram, fold teams and follow a path, but they don't drag cards or draw lines.
+
+- Branches, loops and separate parts are placed for you, from top to bottom or from left to right.
+- An organization chart folds and opens when someone selects a manager.
+- Story mode walks through the diagram one step at a time.
+- Mouse, touch and keyboard, a light and a dark theme, and right-to-left text.
 
 ## Installation
 
-Choose one command. Import the CSS once in your app. Use React 18+ or Vue 3.5+ for the corresponding entry point. The core works without either framework.
+Choose one package manager.
 
 ```sh
 npm install @spirket/flow
@@ -18,117 +28,218 @@ yarn add @spirket/flow
 bun add @spirket/flow
 ```
 
+Import the stylesheet once in your application.
+
+```ts
+import '@spirket/flow/style.css'
+```
+
 ## React
 
-Save this as Diagram.tsx. Keep your nodes and edges stable between unrelated renders to preserve the camera. In a server-rendered app mount the viewer inside a client component.
+`Flow` takes the nodes and the edges. It needs React 18 or newer.
 
 ```tsx
 'use client'
-import { Flow } from '@spirket/flow/react'
+import { Flow, type Edge, type FlowNode } from '@spirket/flow/react'
 import '@spirket/flow/style.css'
 
-const nodes = [
+const nodes: FlowNode[] = [
   { id: 1, type: 'start', label: 'Request' },
   { id: 2, type: 'decision', label: 'Approved?' },
-  { id: 3, type: 'end', label: 'Release' }
-] as const
-const edges = [
+  { id: 3, type: 'end', label: 'Release' },
+]
+const edges: Edge[] = [
   { from: 1, to: 2 },
   { from: 2, to: 3, label: 'Yes' },
-  { from: 2, to: 1, label: 'Revise' }
+  { from: 2, to: 1, label: 'Revise' },
 ]
+
 export default function Diagram() {
-  return <Flow nodes={nodes} edges={edges} minimap onSelect={console.log} />
+  return <Flow nodes={nodes} edges={edges} minimap onSelect={(id) => console.log(id)} />
 }
 ```
 
+Keep `nodes`, `edges`, `data` and `story` outside the component, or in `useMemo` or state. A new array draws the diagram again and resets the zoom.
+
 ## Vue
 
-Use a typed setup script. Pass boolean options with v-bind. Replace arrays when changing the graph.
+The same component is in `@spirket/flow/vue`. It needs Vue 3.5 or newer.
 
 ```vue
 <script setup lang="ts">
-import { Flow } from '@spirket/flow/vue'
+import { Flow, type Edge, type FlowNode } from '@spirket/flow/vue'
 import '@spirket/flow/style.css'
-const nodes = [
-  { id: 1, label: 'Review' },
-  { id: 2, label: 'Merge', type: 'end' }
-] as const
-const edges = [{ from: 1, to: 2 }]
+
+const nodes: FlowNode[] = [
+  { id: 1, type: 'start', label: 'Request' },
+  { id: 2, type: 'decision', label: 'Approved?' },
+  { id: 3, type: 'end', label: 'Release' },
+]
+const edges: Edge[] = [
+  { from: 1, to: 2 },
+  { from: 2, to: 3, label: 'Yes' },
+  { from: 2, to: 1, label: 'Revise' },
+]
+const select = (id: string | number) => console.log(id)
 </script>
 
 <template>
-  <Flow :nodes="nodes" :edges="edges" :minimap="true" @select="console.log" />
+  <Flow :nodes="nodes" :edges="edges" :minimap="true" @select="select" />
 </template>
 ```
 
+Write true and false options with a colon, such as `:minimap="true"`. To change the diagram, give it a new array.
+
 ## JavaScript
 
-Create a div with id diagram first. Call destroy when the surrounding view unmounts. Recreate the viewer to replace its data.
+`createFlow` draws in an element of the page and returns a viewer.
 
 ```js
 import { createFlow } from '@spirket/flow'
 import '@spirket/flow/style.css'
 
-const viewer = createFlow(document.getElementById('diagram'), {
-  nodes: [{ id: 'a', label: 'Draft' }, { id: 'b', label: 'Review' }],
-  edges: [{ from: 'a', to: 'b' }],
-  searchable: true
+const viewer = createFlow(document.querySelector('#diagram'), {
+  nodes: [
+    { id: 'draft', type: 'start', label: 'Draft' },
+    { id: 'review', type: 'decision', label: 'Ready?' },
+    { id: 'publish', type: 'end', label: 'Publish' },
+  ],
+  edges: [
+    { from: 'draft', to: 'review' },
+    { from: 'review', to: 'publish', label: 'Yes' },
+    { from: 'review', to: 'draft', label: 'No' },
+  ],
+  searchable: true,
 })
-viewer.focus('b')
-// viewer.fit()
-// viewer.destroy()
+
+viewer.focus('review')
 ```
+
+| Method | What it does |
+| --- | --- |
+| `fit()` | Shows the whole diagram |
+| `focus(id)` | Selects a node and moves it to the center |
+| `step(index)` | Goes to a step of the story. The first is 0. It doesn't call `onStep` |
+| `destroy()` | Removes the diagram. Call it when the view closes |
+
+To change the data, call `destroy` and create a new viewer.
 
 ## Data model
 
-Each node needs a unique string or number id and a label. A numeric 1 and a string '1' are distinct. Optional type values are start, process (default), decision, document, database, person and end. Use detail for a short subtitle, avatar for a trusted image URL and color for a CSS fill. Keep decision labels short. Labels are rendered as text.
+A node needs an `id` and a `label`. The ID is a string or a number, and `1` and `'1'` are two different IDs.
 
-An edge has from, to and an optional label. Both endpoints must exist. Branches, disconnected components and cycles are supported. Input order determines placement within each layer. Return paths and long connections use an outside lane and can overlap on dense graphs. Use layout(graph, direction) from the root module to access the positions Map, width and height without a DOM.
+| Field | What it is |
+| --- | --- |
+| `id` | The unique ID of the node |
+| `label` | The title on the card |
+| `type` | The shape: `process` (default), `start`, `end`, `decision`, `document`, `database` or `person` |
+| `detail` | A short second line |
+| `avatar` | The address of a picture. Use only addresses you trust, because the browser loads them |
+| `color` | Any CSS color for the card |
+
+An edge has `from`, `to` and an optional `label`. Loops, several starts and nodes without an edge all work. The order of the nodes in your array decides their order in each row. A line that goes back or skips rows runs along the side, so in a crowded diagram such lines can overlap.
+
+Labels are always plain text, never HTML. A long label is narrowed to fit its card, so keep the labels of decisions short.
 
 ## Organization charts
 
-Import OrgChart from the same React or Vue entry point. Supply data instead of nodes and edges. A person has an id, name and optional parentId, role and avatar. Omit parentId for roots. Invalid managers, cycles and duplicate IDs throw. Select a manager to fold or expand their direct and indirect reports. Set collapsible to false for a static tree. Search looks at visible labels.
+`OrgChart` takes one list of people. Each person has an `id` and a `name`, and `parentId` is the ID of their manager. Someone without a `parentId` is at the top.
 
 ```tsx
-import { OrgChart } from '@spirket/flow/react'
-const data = [
-  { id: 1, name: 'Nora', role: 'Director' },
-  { id: 2, name: 'Ari', parentId: 1, role: 'Design' }
+import { OrgChart, type Person } from '@spirket/flow/react'
+
+const team: Person[] = [
+  { id: 1, name: 'Nora Park', role: 'Director' },
+  { id: 2, name: 'Jules Chen', role: 'Product', parentId: 1 },
+  { id: 3, name: 'Maya Lee', role: 'Engineering', parentId: 1 },
+  { id: 4, name: 'Ari Hill', role: 'Designer', parentId: 2 },
 ]
-export const Team = () => <OrgChart data={data} searchable />
+
+export const Team = () => <OrgChart data={team} searchable />
 ```
 
 ```vue
 <script setup lang="ts">
-import { OrgChart } from '@spirket/flow/vue'
-const team = [{ id: 1, name: 'Nora' }, { id: 2, name: 'Ari', parentId: 1 }]
+import { OrgChart, type Person } from '@spirket/flow/vue'
+
+const team: Person[] = [
+  { id: 1, name: 'Nora Park', role: 'Director' },
+  { id: 2, name: 'Jules Chen', role: 'Product', parentId: 1 },
+  { id: 3, name: 'Maya Lee', role: 'Engineering', parentId: 1 },
+  { id: 4, name: 'Ari Hill', role: 'Designer', parentId: 2 },
+]
 </script>
-<template><OrgChart :data="team" :searchable="true" /></template>
+
+<template>
+  <OrgChart :data="team" :searchable="true" />
+</template>
 ```
+
+In plain JavaScript, give `createFlow` a `data` list in place of `nodes` and `edges`. `role` is the second line, and `avatar` is a picture. Selecting a manager folds or opens everyone under them. Set `collapsible` to `false` for a chart that doesn't fold. Search finds only the people who are visible.
 
 ## Story mode
 
-Provide an ordered list of node IDs. Repeat IDs to revisit a decision. currentStep is the zero-based initial index. Back and Next move the camera, highlight traversed edges and call onStep(index, id). In Vue listen with @step. JavaScript viewers expose step(index) for programmatic navigation. Folding is disabled during a story.
+`story` is a list of node IDs in the order you want to show them. Back and Next move from one to the next and highlight the lines that were passed. Repeat an ID to come back to it.
 
 ```tsx
-<Flow nodes={nodes} edges={edges} story={[1, 2, 1, 2, 3]}
-  currentStep={0} onStep={(index, id) => console.log(index, id)} />
+<Flow
+  nodes={nodes}
+  edges={edges}
+  story={[1, 2, 1, 2, 3]}
+  onStep={(index, id) => console.log(index, id)}
+/>
 ```
+
+`currentStep` is the step to start from, and the first is 0. In Vue, listen with `@step`. An organization chart doesn't fold during a story.
 
 ## Viewer options
 
-direction defaults to vertical. Choose horizontal to progress from left to right. dir sets ltr or rtl text and toolbar direction independently. controls and fitView default to true. Disable fitView for native scale on mount. minimap and searchable default to false. onSelect(id) receives each activated node. In Vue use @select.
+| Option | Default | What it does |
+| --- | --- | --- |
+| `direction` | `'vertical'` | `'horizontal'` goes from left to right |
+| `theme` | `'light'` | `'dark'` for a dark page |
+| `dir` | `'ltr'` | `'rtl'` for the direction of the text and the toolbar |
+| `labels` | English | The text of the toolbar |
+| `controls` | `true` | The zoom buttons |
+| `fitView` | `true` | Shows the whole diagram at the start. With `false` it starts at its real size |
+| `minimap` | `false` | A small map in the corner. A click on it moves the view |
+| `searchable` | `false` | A search box that goes to the first match |
+| `story`, `currentStep` | | The steps of [story mode](#story-mode) |
+| `onSelect(id)` | | Runs when someone selects a node. In Vue, `@select` |
+| `onStep(index, id)` | | Runs after Back or Next. In Vue, `@step` |
 
-Drag to pan. Pinch or use the wheel to zoom around the pointer. Click the minimap to recenter. Fit restores the overview. Focus a node and press Enter or Space to activate it. Reduced motion preferences disable camera transitions. Search centers the first visible match.
+Drag to move, and use the wheel or two fingers to zoom. With the keyboard, Tab goes from card to card, and Enter or Space selects one. When the system asks for reduced motion, the view moves without animation.
+
+## Languages
+
+Set `dir` and `labels` for a diagram in another language. A label you leave out stays in English.
+
+```tsx
+const labels = {
+  diagram: 'نمودار',
+  zoomOut: 'کوچک‌تر',
+  fit: 'نمای کامل',
+  zoomIn: 'بزرگ‌تر',
+  search: 'جست‌وجو',
+  back: 'قبلی',
+  next: 'بعدی',
+}
+
+export const Chart = () => (
+  <Flow nodes={nodes} edges={edges} dir="rtl" labels={labels} searchable />
+)
+```
+
+`diagram` is the name that screen readers say. `zoomOut` and `zoomIn` are the names of the − and + buttons.
 
 ## Styling
 
-Choose light or dark with theme. Override CSS variables inside your own container. The default height is 480px.
+Change the CSS variables inside your own container. The default height is 480px.
 
 ```css
-.booking .sf {
+.approval .sf {
   --sf-height: 65vh;
+  --sf-font: 'Vazirmatn', sans-serif;
   --sf-bg: #f7fbff;
   --sf-ink: #13223b;
   --sf-card: #fff;
@@ -137,12 +248,26 @@ Choose light or dark with theme. Override CSS variables inside your own containe
 }
 ```
 
-## Development
+## Errors
 
-Run docker compose up and open http://localhost:4177. For the full suite use the command below. Browser tests cover the framework adapters and the playground. Size checks bundle each entry separately with the framework external.
+Flow checks the data before it draws, and throws an error when something is wrong.
 
-```sh
-docker compose run --rm dev sh -ec 'npm ci && npx playwright install --with-deps chromium && npm test'
+| Message | What to fix |
+| --- | --- |
+| `Duplicate node`, `Duplicate employee` | Two items have the same ID |
+| `Unknown endpoint` | An edge points to a node that isn't in `nodes` |
+| `Unknown manager` | A `parentId` isn't the ID of anyone in `data` |
+| `Cyclic organization` | Someone is their own manager, directly or through others |
+| `Unknown story node` | `story` has an ID that isn't in the diagram |
+| `Invalid story index` | `currentStep` is outside the story |
+
+In React, an [error boundary](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) catches them. To check data before you show it, call `layout`. It needs no browser, so it also works on a server.
+
+```ts
+import { layout, organization } from '@spirket/flow'
+
+const { positions, width, height } = layout({ nodes, edges }, 'vertical')
+positions.get(1) // { x: 160, y: 100 }
+
+layout(organization(team)) // the same for a list of people
 ```
-
-MIT © Morteza Negahi

@@ -5,6 +5,8 @@ import { serve } from "../site/serve.ts";
 const server = serve();
 let browser: Browser;
 const base = "http://127.0.0.1:4178/";
+/** The pictures of the README. */
+const shots = Boolean(process.env.SHOTS);
 before(async () => {
   server.listen(4178);
   browser = await chromium.launch();
@@ -17,6 +19,7 @@ for (const framework of ["React", "Vue", "JavaScript"]) {
   test(framework + " viewer and story", async () => {
     const p = await browser.newPage({
       viewport: { width: 1080, height: 940 },
+      deviceScaleFactor: 2,
       reducedMotion: "reduce",
     });
     const errors: string[] = [];
@@ -32,7 +35,7 @@ for (const framework of ["React", "Vue", "JavaScript"]) {
     );
     await p.waitForSelector(".sf-card", { timeout: 5000 });
     assert.equal(await p.locator(".sf-card").count(), 4);
-    if (framework === "React")
+    if (shots && framework === "React")
       await p.locator("#canvas").screenshot({ path: "site/flow.png" });
     const matrix = () =>
       p.locator(".sf-board>g").evaluate((g) => g.getAttribute("style"));
@@ -55,7 +58,7 @@ for (const framework of ["React", "Vue", "JavaScript"]) {
     await p.selectOption("#theme", "dark");
     await p.selectOption("#dir", "rtl");
     await p.waitForSelector(".sf.dark[dir=rtl] .sf-person", { timeout: 4000 });
-    if (framework === "React")
+    if (shots && framework === "React")
       await p.locator("#canvas").screenshot({ path: "site/team.png" });
     const manager = p.locator(".sf-card").first();
     await manager.press("Enter");
@@ -87,6 +90,36 @@ test("mobile layout, touch and docs", async () => {
     390,
   );
   await p.goto(base + "docs/");
-  assert.ok((await p.locator("section").count()) >= 8);
+  assert.ok((await p.locator("h2").count()) >= 8);
+  await p.close();
+});
+test("Persian page, labels and docs", async () => {
+  const p = await browser.newPage({
+    viewport: { width: 1080, height: 940 },
+    deviceScaleFactor: 2,
+  });
+  await p.goto(base + "fa/");
+  await p.waitForSelector(".sf[dir=rtl] .sf-card", { timeout: 5000 });
+  if (shots)
+    await p.locator("#canvas").screenshot({ path: "site/flow-fa.png" });
+  const fit = p.getByLabel("نمای کامل");
+  assert.equal(await fit.textContent(), "نمای کامل");
+  assert.doesNotMatch(
+    await p.locator(".sf-tools").innerHTML(),
+    /[a-z]…|Zoom|Fit/,
+  );
+  assert.match((await p.textContent("#source"))!, /labels: \{ diagram/);
+  // A short text keeps its own width.
+  assert.equal(await p.locator(".sf-title[textLength]").count(), 0);
+  await p.goto(base + "docs/");
+  const english = await p
+    .locator("h2")
+    .evaluateAll((all) => all.map((h) => h.id));
+  await p.goto(base + "fa/docs/");
+  assert.deepEqual(
+    await p.locator("h2").evaluateAll((all) => all.map((h) => h.id)),
+    english,
+  );
+  assert.equal(await p.locator('a[href="#story-mode"]').count(), 3);
   await p.close();
 });
