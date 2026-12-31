@@ -1,0 +1,75 @@
+{
+  "name": "@spirket/flow",
+  "version": "0.1.0",
+  "description": "Interactive flowcharts, org charts and guided paths for React, Vue and vanilla JavaScript with automatic layout, zoom, minimap and RTL.",
+  "type": "module",
+  "author": "Morteza Negahi",
+  "license": "MIT",
+  "keywords": [
+    "flowchart",
+    "org-chart",
+    "diagram",
+    "tree",
+    "react",
+    "vue",
+    "typescript",
+    "svg",
+    "rtl",
+    "workflow"
+  ],
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./react": "./dist/react.js",
+    "./vue": "./dist/vue.js",
+    "./style.css": "./dist/style.css"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "react": "^19",
+    "react-dom": "^19",
+    "vue": "^3.5",
+    "typescript": "^5.9",
+    "esbuild": "^0.27",
+    "prettier": "^3"
+  },
+  "scripts": {
+    "build": "tsc && cp src/style.css dist/",
+    "prepack": "npm run build",
+    "site": "npm run build && node site/build.ts",
+    "test": "npm run site && tsc -p tsconfig.site.json && node --test tests/*.test.ts && node tests/size.ts && sh tests/consumer.sh",
+    "preview": "npm run site && node site/serve.ts"
+  },
+  "homepage": "https://spirket.github.io/flow/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spirket/flow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/spirket/flow/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
