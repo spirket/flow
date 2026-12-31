@@ -62,6 +62,7 @@ for (const lang of ["en", "fa"] as const) {
     title: string,
     body: string,
     scripts: string[],
+    kind: string,
   ) => {
     const here = folder + path;
     const up = "../".repeat(here.split("/").length - 1) || "./";
@@ -102,40 +103,55 @@ for (const lang of ["en", "fa"] as const) {
 ${scripts.map((name) => `<script type="module" src="${up}${name}.js"></script>`).join("\n")}
 <script src="${spirket}/assets/packages-menu.js" defer></script>
 </head>
-<body>
+<body class="${kind}">
 <header>
 <div class="names"><a class="by" href="${spirket}/${folder}">Spirket</a><a class="brand" href="${home}"><img src="${up}mark.svg" width="34" height="34" alt="">Flow</a></div>
-<nav><a href="${home}#play">${t.playground}</a><a href="${home}docs/">${t.docs}</a><a href="https://www.npmjs.com/package/@spirket/flow">npm</a><a href="${repo}">GitHub</a><spirket-packages lang="${lang}" current="flow"><a href="${spirket}/${folder}packages/">${t.packages}</a></spirket-packages><a href="${up}${lang === "en" ? "fa/" : ""}${path}" lang="${t.other}" hreflang="${t.other}">${t.otherName}</a></nav>
+<nav><a class="wide" href="${home}#play">${t.playground}</a><a href="${home}docs/">${t.docs}</a><a class="wide" href="https://www.npmjs.com/package/@spirket/flow">npm</a><a class="wide" href="${repo}">GitHub</a><spirket-packages lang="${lang}" current="flow"><a href="${spirket}/${folder}packages/">${t.packages}</a></spirket-packages><a href="${up}${lang === "en" ? "fa/" : ""}${path}" lang="${t.other}" hreflang="${t.other}">${t.otherName}</a></nav>
 </header>
 ${body}
-<footer><a href="${spirket}/${folder}packages/flow/">Spirket</a><a href="${repo}/issues">${t.issue}</a><span>MIT · <bdi>Flow ${version}</bdi></span></footer>
+<footer><div><a href="${spirket}/${folder}packages/flow/">Spirket</a><a href="${home}#play">${t.playground}</a><a href="${home}docs/">${t.docs}</a><a href="https://www.npmjs.com/package/@spirket/flow">npm</a><a href="${repo}">GitHub</a><a href="${repo}/issues">${t.issue}</a><span>MIT · <bdi>Flow ${version}</bdi></span></div></footer>
 </body>
 </html>
 `,
     );
   };
-  const field = (name: string, id: string, values: Record<string, string>) =>
-    `<label>${name}<select id="${id}">${Object.entries(values)
-      .map(([value, text]) => `<option value="${value}">${text}</option>`)
-      .join("")}</select></label>`;
+  const choice = (name: string, id: string, values: Record<string, string>) =>
+    `<fieldset class="choice"><legend>${name}</legend>${Object.entries(values)
+      .map(
+        ([value, text], i) =>
+          `<label><input type="radio" name="${id}" value="${value}"${i ? "" : " checked"}><span>${text}</span></label>`,
+      )
+      .join("")}</fieldset>`;
   const managers = ["npm install", "pnpm add", "yarn add", "bun add"];
+  const guides = headings.filter(({ id }) =>
+    ["react", "vue", "nextjs", "nuxt", "javascript"].includes(id),
+  );
 
   page(
     "",
     t.title,
-    `<main><h1>${t.h1}</h1><p>${t.lead}</p>
-<div id="play"><div id="settings">${field(t.view, "mode", t.views)}${field(t.framework, "framework", { React: "React", Vue: "Vue", JavaScript: "JavaScript" })}${field(t.layout, "direction", t.layouts)}${field(t.theme, "theme", t.themes)}${field(t.text, "dir", t.texts)}<label><input id="mini" type="checkbox" checked>${t.minimap}</label></div>
-<div id="canvas"></div><p role="alert" id="err"></p>
-<details><summary>${t.edit}</summary><div><textarea id="input" aria-label="${t.json}" spellcheck="false" dir="ltr"></textarea><button id="apply">${t.apply}</button> <button id="reset">${t.reset}</button></div></details></div>
-<p class="facts">${t.facts.replace("{{size}}", `<bdi>${size}</bdi>`)}</p>
-<h2>${t.use}</h2><p>${t.install} <a href="docs/">${t.more}</a></p>
+    `<main>
+<section class="hero"><div class="intro"><h1>${t.h1}</h1><p>${t.lead}</p>
+<button type="button" id="walk">${t.walk}</button>
+<p class="facts">${t.facts.replace("{{size}}", `<bdi>${size}</bdi>`)}</p></div>
+<div class="stage"><div id="refund"></div><p id="caption" aria-live="polite"></p></div></section>
+<section class="team"><div class="intro"><h2>${t.teamTitle}</h2><p>${t.teamLead}</p></div><div id="company"></div></section>
+<section class="play" id="play"><h2>${t.playTitle}</h2><p>${t.playLead}</p>
+<div class="bench"><form id="settings">${choice(t.view, "mode", t.views)}${choice(t.layout, "direction", t.layouts)}${choice(t.theme, "theme", t.themes)}${choice(t.text, "dir", t.texts)}<label class="check"><input id="mini" type="checkbox" checked>${t.minimap}</label></form>
+<div class="view"><div id="canvas"></div><p>${t.zoom}</p></div>
+<div class="panel">${choice(t.code, "panel", { Data: t.data, React: "React", Vue: "Vue", JavaScript: "JavaScript" })}
+<div id="data"><textarea id="input" aria-label="${t.json}" spellcheck="false" dir="ltr"></textarea><p role="alert" id="err"></p><button type="button" id="reset">${t.reset}</button></div>
+<div class="code" dir="ltr" id="output" hidden><div class="block"><pre id="source" tabindex="0"></pre><button type="button" class="copy">${t.copy}</button></div></div></div></div></section>
+<section class="start"><div><h2>${t.use}</h2><p>${t.install}</p></div><div>
 ${codeBox(
   managers.map((command) => command + " @spirket/flow"),
   managers.map((command) => command.split(" ")[0]!),
   t.copy,
 )}
-<div class="code" dir="ltr"><div class="block"><pre id="source" tabindex="0"></pre><button type="button" id="copy" class="copy">${t.copy}</button></div></div></main>`,
+<ul>${guides.map(({ id, text }) => `<li><a href="docs/#${id}"><bdi>${text}</bdi></a></li>`).join("")}</ul></div></section>
+</main>`,
     ["main", "docs"],
+    "home",
   );
   const links = headings
     .map(({ id, text }) => `<a href="#${id}">${text}</a>`)
@@ -143,8 +159,9 @@ ${codeBox(
   page(
     "docs/",
     `${t.docsTitle} · Spirket Flow`,
-    `<main class="manual"><nav aria-label="${t.contents}">${links}</nav><article>${html}</article></main>`,
+    `<main class="manual"><details class="contents" open><summary>${t.contents}</summary><nav aria-label="${t.contents}">${links}</nav></details><article>${html}</article></main>`,
     ["docs"],
+    "guide",
   );
 }
 writeFileSync(
