@@ -88,6 +88,76 @@ const select = (id: string | number) => console.log(id)
 
 گزینه‌های true و false را با دونقطه بنویسید، مانند `:minimap="true"`. برای تغییر نمودار، یک آرایه‌ی جدید به آن بدهید.
 
+## Next.js
+
+اگر نمودار تابعی مانند `onSelect` دارد، آن را در یک client component بگذارید. بدون این تابع‌ها، Server Component هم می‌تواند `Flow` و `OrgChart` را با داده‌ی ساده نمایش دهد.
+
+```tsx
+// app/process/diagram.tsx
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { Flow } from '@spirket/flow/react'
+import '@spirket/flow/style.css'
+
+const nodes = [
+  { id: 'request', type: 'start', label: 'درخواست' },
+  { id: 'review', type: 'decision', label: 'تایید شد؟' },
+  { id: 'release', type: 'end', label: 'انتشار' },
+] as const
+const edges = [
+  { from: 'request', to: 'review' },
+  { from: 'review', to: 'release', label: 'بله' },
+]
+
+export function Diagram() {
+  const router = useRouter()
+  return (
+    <div style={{ minHeight: 480 }}>
+      <Flow nodes={nodes} edges={edges} dir="rtl" onSelect={(id) => router.push(`/process/${id}`)} />
+    </div>
+  )
+}
+```
+
+سرور یک المان خالی می‌فرستد و نمودار بعد از بارگذاری جاوااسکریپت صفحه در آن ظاهر می‌شود. گزینه‌ی `min-height` نمی‌گذارد صفحه در آن لحظه جابه‌جا شود. مقدار آن را برابر `--sf-height` بگذارید که پیش‌فرض آن 480px است.
+
+## Nuxt
+
+فایل استایل را به تنظیمات Nuxt اضافه کنید و نمودار را در هر صفحه‌ای به کار ببرید. به `<ClientOnly>` یا پلاگین نیازی نیست.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/flow/style.css'],
+})
+```
+
+```vue
+<!-- app/pages/process.vue -->
+<script setup lang="ts">
+import { Flow } from '@spirket/flow/vue'
+
+const nodes = [
+  { id: 'request', type: 'start', label: 'درخواست' },
+  { id: 'review', type: 'decision', label: 'تایید شد؟' },
+  { id: 'release', type: 'end', label: 'انتشار' },
+] as const
+const edges = [
+  { from: 'request', to: 'review' },
+  { from: 'review', to: 'release', label: 'بله' },
+]
+</script>
+
+<template>
+  <div style="min-height: 480px">
+    <Flow :nodes="nodes" :edges="edges" dir="rtl" @select="(id) => navigateTo(`/process/${id}`)" />
+  </div>
+</template>
+```
+
+سرور یک المان خالی می‌فرستد و نمودار بعد از بارگذاری جاوااسکریپت صفحه در آن ظاهر می‌شود. گزینه‌ی `min-height` نمی‌گذارد صفحه در آن لحظه جابه‌جا شود. مقدار آن را برابر `--sf-height` بگذارید که پیش‌فرض آن 480px است.
+
 ## JavaScript
 
 تابع `createFlow` نمودار را در یک المان صفحه می‌کشد و یک viewer برمی‌گرداند.

@@ -90,6 +90,76 @@ const select = (id: string | number) => console.log(id)
 
 Write true and false options with a colon, such as `:minimap="true"`. To change the diagram, give it a new array.
 
+## Next.js
+
+Use the viewer in a client component when it has a handler such as `onSelect`. Without handlers, a Server Component can also render `Flow` and `OrgChart` with plain data.
+
+```tsx
+// app/process/diagram.tsx
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { Flow } from '@spirket/flow/react'
+import '@spirket/flow/style.css'
+
+const nodes = [
+  { id: 'request', type: 'start', label: 'Request' },
+  { id: 'review', type: 'decision', label: 'Approved?' },
+  { id: 'release', type: 'end', label: 'Release' },
+] as const
+const edges = [
+  { from: 'request', to: 'review' },
+  { from: 'review', to: 'release', label: 'Yes' },
+]
+
+export function Diagram() {
+  const router = useRouter()
+  return (
+    <div style={{ minHeight: 480 }}>
+      <Flow nodes={nodes} edges={edges} onSelect={(id) => router.push(`/process/${id}`)} />
+    </div>
+  )
+}
+```
+
+The server sends an empty element, and the diagram appears in it when the page has loaded its JavaScript. The `min-height` keeps the page from moving at that moment. Use the same height as `--sf-height`, which is 480px by default.
+
+## Nuxt
+
+Add the stylesheet to the Nuxt config, and use the viewer in any page. It needs no `<ClientOnly>` and no plugin.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/flow/style.css'],
+})
+```
+
+```vue
+<!-- app/pages/process.vue -->
+<script setup lang="ts">
+import { Flow } from '@spirket/flow/vue'
+
+const nodes = [
+  { id: 'request', type: 'start', label: 'Request' },
+  { id: 'review', type: 'decision', label: 'Approved?' },
+  { id: 'release', type: 'end', label: 'Release' },
+] as const
+const edges = [
+  { from: 'request', to: 'review' },
+  { from: 'review', to: 'release', label: 'Yes' },
+]
+</script>
+
+<template>
+  <div style="min-height: 480px">
+    <Flow :nodes="nodes" :edges="edges" @select="(id) => navigateTo(`/process/${id}`)" />
+  </div>
+</template>
+```
+
+The server sends an empty element, and the diagram appears in it when the page has loaded its JavaScript. The `min-height` keeps the page from moving at that moment. Use the same height as `--sf-height`, which is 480px by default.
+
 ## JavaScript
 
 `createFlow` draws in an element of the page and returns a viewer.
