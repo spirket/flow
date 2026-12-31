@@ -48,6 +48,7 @@ const url = "https://spirket.github.io/flow/";
 const spirket = "https://spirket.github.io";
 const repo = "https://github.com/spirket/flow";
 
+const chapters = { en: "", fa: "" };
 for (const lang of ["en", "fa"] as const) {
   const t = words[lang];
   const folder = lang === "en" ? "" : "fa/";
@@ -56,6 +57,9 @@ for (const lang of ["en", "fa"] as const) {
     "utf8",
   );
   const { html, headings } = markdown(readme, t.copy, t.docsTitle);
+  chapters[lang] = headings
+    .map(({ id, text }) => `- [${text}](${url}${lang === "en" ? "" : "fa/"}docs/#${id})`)
+    .join("\n");
 
   const page = (
     path: string,
@@ -131,7 +135,7 @@ ${body}
     "",
     t.title,
     `<main>
-<section class="hero"><div class="intro"><h1>${t.h1}</h1><p>${t.lead}</p>
+<section class="hero"><div class="intro"><h1>${t.h1}<span class="what">${t.what}</span></h1><p>${t.lead}</p>
 <button type="button" id="walk">${t.walk}</button>
 <p class="facts">${t.facts.replace("{{size}}", `<bdi>${size}</bdi>`)}</p></div>
 <div class="stage"><div id="refund"></div><p id="caption" aria-live="polite"></p></div></section>
@@ -171,4 +175,30 @@ writeFileSync(
       .map((path) => `<url><loc>${url + path}</loc></url>`)
       .join("") +
     "</urlset>",
+);
+
+// llms.txt lists the pages for language models, as https://llmstxt.org describes.
+writeFileSync(
+  root + "llms.txt",
+  `# Spirket Flow
+
+> Flowcharts, decision trees and organization charts for React, Vue and plain JavaScript, from a list of nodes and edges or a list of people. It places the cards, draws the lines, and has zoom, search, a step-by-step path and right-to-left text. No runtime dependencies. MIT license.
+
+Install it with \`npm install @spirket/flow\`. React uses \`@spirket/flow/react\`, Vue uses \`@spirket/flow/vue\`, and all need \`@spirket/flow/style.css\`.
+
+## The guide
+
+- [The whole guide in one Markdown file](https://raw.githubusercontent.com/spirket/flow/main/README.md)
+${chapters.en}
+
+## The guide in Persian
+
+- [The whole guide in one Markdown file](https://raw.githubusercontent.com/spirket/flow/main/README.fa.md)
+${chapters.fa}
+
+## Source
+
+- [Repository](https://github.com/spirket/flow)
+- [npm](https://www.npmjs.com/package/@spirket/flow)
+`,
 );
