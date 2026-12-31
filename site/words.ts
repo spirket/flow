@@ -9,6 +9,7 @@ export const words = {
     description:
       "Draw flowcharts, decision trees and folding organization charts from your data in React, Vue or JavaScript. Automatic layout, step-by-step paths, zoom, search and RTL.",
     h1: "Draw the path. Then walk it.",
+    what: "Flowcharts and org charts for React, Vue and JavaScript",
     lead: "Flow turns a list of steps into a flowchart, and a list of people into an org chart. It places the cards, draws the lines and can lead someone through, one step at a time.",
     facts: "{{size}} KB after gzip · No dependencies · MIT licensed",
     walk: "Walk through a refund",
@@ -67,6 +68,7 @@ export const words = {
     description:
       "با Flow از روی داده‌ی خود فلوچارت، درخت تصمیم و چارت سازمانی بسازید. چیدمان خودکار، نمایش قدم‌به‌قدم، بزرگ‌نمایی، جست‌وجو و متن راست‌به‌چپ برای React، Vue و جاوااسکریپت.",
     h1: "مسیر را بکشید، بعد قدم‌به‌قدم بروید.",
+    what: "فلوچارت و چارت سازمانی برای React، Vue و جاوااسکریپت",
     lead: "پکیج Flow از فهرست مرحله‌ها فلوچارت و از فهرست آدم‌ها چارت سازمانی می‌سازد. کارت‌ها را می‌چیند، خط‌ها را می‌کشد و می‌تواند مسیر را مرحله‌به‌مرحله نشان بدهد.",
     facts: "{{size}} کیلوبایت بعد از gzip · بدون وابستگی · مجوز MIT",
     walk: "مسیر یک بازپرداخت را ببینید",
