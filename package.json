@@ -1,6 +1,6 @@
 {
   "name": "@spirket/flow",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Flowchart and org chart components for React, Vue and JavaScript: interactive diagrams from your data, with automatic layout, step-by-step paths, zoom, minimap, search and RTL.",
   "type": "module",
   "author": "Morteza Negahi",

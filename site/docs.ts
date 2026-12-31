@@ -25,3 +25,29 @@ for (const box of document.querySelectorAll<HTMLElement>(".code")) {
     setTimeout(() => (copy.textContent = say.copy), 1400);
   };
 }
+
+// The list of the headings: closed on a phone, and it shows where the reader is.
+const contents = document.querySelector<HTMLDetailsElement>(".contents");
+if (contents) {
+  const narrow = matchMedia("(max-width: 900px)");
+  const fold = () => (contents.open = !narrow.matches);
+  narrow.onchange = fold;
+  fold();
+  const links = [...contents.querySelectorAll("a")];
+  for (const link of links)
+    link.onclick = () => {
+      if (narrow.matches) contents.open = false;
+    };
+  const headings = [...document.querySelectorAll<HTMLElement>("article h2")];
+  const show = () => {
+    const past = headings.filter((h) => h.getBoundingClientRect().top < 140);
+    const end = innerHeight + scrollY >= document.body.scrollHeight - 4;
+    const now = end ? headings.length - 1 : past.length - 1;
+    links.forEach((link, i) => {
+      if (i === now) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  };
+  addEventListener("scroll", show, { passive: true });
+  show();
+}
