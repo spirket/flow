@@ -29,6 +29,7 @@ docker compose run --rm dev sh -ec 'npm ci && npx playwright install --with-deps
 
 - No runtime dependencies. `tests/size.ts` has the size limits.
 - A change in the core works the same in React, Vue and plain JavaScript. A new option also goes in the dependencies of `src/react.ts` and the props of `src/vue.ts`.
+- `"use client"` stays the first line of `src/react.ts`, and it exports only with `export type *` or by name. A plain `export *` breaks the webpack build of Next.js.
 - Text from the application is always plain text, never HTML.
 - Write each change of the guide in `README.md` and `README.fa.md`, with the same headings in the same order. A new heading needs its address in `site/markdown.ts`.
 - The site is published from `public/flow/` of [spirket.github.io](https://github.com/spirket/spirket.github.io). After a change, run `npm run site` and copy `site-dist/` there.
