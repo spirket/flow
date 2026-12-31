@@ -7,6 +7,16 @@ import {
   type Direction,
 } from "./layout.js";
 export * from "./layout.js";
+/** Text of the toolbar, for screen readers too. Anything left out is English. */
+export interface Labels {
+  diagram?: string;
+  zoomOut?: string;
+  fit?: string;
+  zoomIn?: string;
+  search?: string;
+  back?: string;
+  next?: string;
+}
 export interface Options {
   direction?: Direction;
   dir?: "ltr" | "rtl";
@@ -15,6 +25,7 @@ export interface Options {
   searchable?: boolean;
   fitView?: boolean;
   theme?: "light" | "dark";
+  labels?: Labels;
   story?: readonly Id[];
   currentStep?: number;
   onStep?: (index: number, id: Id) => void;
@@ -45,11 +56,12 @@ function svg<T extends keyof SVGElementTagNameMap>(
   return el;
 }
 export function createFlow(host: HTMLElement, p: Props): Viewer {
+  const say = (key: keyof Labels, text: string) => p.labels?.[key] ?? text;
   const root = document.createElement("div"),
     board = svg("svg", {
       class: "sf-board",
       role: "group",
-      "aria-label": "Diagram",
+      "aria-label": say("diagram", "Diagram"),
     }),
     scene = svg("g"),
     mini = svg("svg", { class: "sf-mini", "aria-hidden": "true" }),
@@ -140,15 +152,15 @@ export function createFlow(host: HTMLElement, p: Props): Viewer {
     center(pos.x, pos.y, Math.min(1.12, root.clientWidth / 250), true);
   }
   if (p.controls !== false) {
-    button("−", "Zoom out", () => zoom(0.8));
-    button("Fit", "Fit diagram", fit);
-    button("+", "Zoom in", () => zoom(1.25));
+    button("−", say("zoomOut", "Zoom out"), () => zoom(0.8));
+    button(say("fit", "Fit"), say("fit", "Fit diagram"), fit);
+    button("+", say("zoomIn", "Zoom in"), () => zoom(1.25));
   }
   if (p.searchable) {
     const input = document.createElement("input");
     input.type = "search";
-    input.placeholder = "Find…";
-    input.setAttribute("aria-label", "Find node");
+    input.placeholder = say("search", "Find…");
+    input.setAttribute("aria-label", say("search", "Find node"));
     input.oninput = () => {
       const q = input.value.trim().toLowerCase();
       if (!q) return fit();
@@ -183,9 +195,11 @@ export function createFlow(host: HTMLElement, p: Props): Viewer {
       go(step + d);
       p.onStep?.(step, story[step]!);
     };
-    prev = button("Back", "Previous step", () => move(-1));
+    prev = button(say("back", "Back"), say("back", "Previous step"), () =>
+      move(-1),
+    );
     toolbar.append(status);
-    next = button("Next", "Next step", () => move(1));
+    next = button(say("next", "Next"), say("next", "Next step"), () => move(1));
   }
   function draw() {
     cards.clear();
@@ -243,6 +257,7 @@ export function createFlow(host: HTMLElement, p: Props): Viewer {
         );
       }
     }
+    const texts: [SVGTextElement, number][] = [];
     const managers = new Set("data" in p ? p.data.map((n) => n.parentId) : []);
     for (const n of g.nodes) {
       const { x, y } = grid.positions.get(n.id)!,
@@ -293,11 +308,7 @@ export function createFlow(host: HTMLElement, p: Props): Viewer {
           { x: n.avatar ? 16 : 0, y: dy, class: cls },
           value,
         );
-        const available = kind === "decision" ? 114 : n.avatar ? 140 : 182;
-        if (Array.from(value).length * 8 > available) {
-          el.setAttribute("textLength", String(available));
-          el.setAttribute("lengthAdjust", "spacingAndGlyphs");
-        }
+        texts.push([el, kind === "decision" ? 114 : n.avatar ? 140 : 182]);
         card.append(el);
       };
       text(n.label, n.detail ? -9 : 0, "sf-title");
@@ -338,6 +349,16 @@ export function createFlow(host: HTMLElement, p: Props): Viewer {
         }),
       );
     }
+    // Measure every text before changing one, so that the page lays out once.
+    const widths = texts.map(
+      ([el]) =>
+        el.getComputedTextLength?.() || Array.from(el.textContent!).length * 8,
+    );
+    texts.forEach(([el, available], i) => {
+      if (widths[i]! <= available) return;
+      el.setAttribute("textLength", String(available));
+      el.setAttribute("lengthAdjust", "spacingAndGlyphs");
+    });
     mini.append(lens);
     if (selected !== undefined) mark(selected);
   }
@@ -404,8 +425,8 @@ export function createFlow(host: HTMLElement, p: Props): Viewer {
     );
     center(pos.x, pos.y, z, true);
   };
-  draw();
   host.append(root);
+  draw();
   function reset() {
     if (story.length) go(step);
     else if (p.fitView !== false) fit();

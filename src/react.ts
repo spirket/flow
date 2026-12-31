@@ -27,6 +27,8 @@ function useGraph(props: Props) {
     currentStep,
     searchable,
   } = props;
+  // An inline object is a new one in every render, but the same text.
+  const labels = JSON.stringify(props.labels);
   useEffect(() => {
     const view = createFlow(el.current!, {
       ...props,
@@ -47,6 +49,7 @@ function useGraph(props: Props) {
     story,
     currentStep,
     searchable,
+    labels,
   ]);
   return createElement("div", { ref: el });
 }

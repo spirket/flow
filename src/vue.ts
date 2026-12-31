@@ -41,6 +41,7 @@ function component<P extends Props>(keys: string[]) {
         "searchable",
         "fitView",
         "theme",
+        "labels",
         "story",
         "currentStep",
         "onStep",

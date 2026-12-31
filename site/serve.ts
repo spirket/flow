@@ -8,7 +8,6 @@ const types: Record<string, string> = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",
-  ".tgz": "application/gzip",
 };
 export function serve() {
   return createServer(async (req, res) => {
@@ -16,10 +15,7 @@ export function serve() {
       new URL(req.url!, "http://localhost").pathname.slice(1) || "index.html";
     try {
       if (name.endsWith("/")) name += "index.html";
-      if (
-        !/^(?:[a-z-]+\/){0,2}[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(name) &&
-        name !== "spirket-flow-0.1.0.tgz"
-      )
+      if (!/^(?:[a-z-]+\/){0,2}[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(name))
         throw Error();
       const data = await readFile("site-dist/" + name);
       res.setHeader(
